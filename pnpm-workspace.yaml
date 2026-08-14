@@ -1,0 +1,6 @@
+# pnpm workspace configuration
+# For single-app projects this is minimal, but ready for monorepo expansion
+packages:
+  - '.'
+minimumReleaseAgeExclude:
+  - '@aws-sdk/client-s3@3.1110.0'

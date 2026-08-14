@@ -1,0 +1,44 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+
+# Environment files
+.env
+.env.development
+.env.production
+.env.test
+!.env.example
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Coverage
+coverage/
+
+# Prisma
+prisma/migrations/*.sql
+
+# Cache
+.cache/
+.npm/
+.pnpm-store/
+
+# pnpm debug
+pnpm-debug.log*
+
+# Note: pnpm-lock.yaml should be committed to version control

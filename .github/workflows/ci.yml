@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: [ "main", "develop" ]
+  pull_request:
+    branches: [ "main", "develop" ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: nestjs
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup pnpm
+      uses: pnpm/action-setup@v3
+      with:
+        version: 9
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: 20
+        cache: 'pnpm'
+
+    - name: Install dependencies
+      run: pnpm install --frozen-lockfile
+
+    - name: Prisma Generate
+      run: pnpm db:generate
+      
+    - name: Prisma Migrate
+      run: pnpm db:migrate
+      env:
+        DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/nestjs?schema=public"
+
+    - name: Run Linter
+      run: pnpm run lint
+
+    - name: Build Application
+      run: pnpm run build
+
+    - name: Run Unit Tests
+      run: pnpm run test
+
+    - name: Run E2E Tests
+      run: pnpm run test:e2e
+      env:
+        DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/nestjs?schema=public"
+        REDIS_HOST: localhost
+        REDIS_PORT: 6379
+        JWT_ACCESS_SECRET: "test-secret-min-32-characters-long"
+        JWT_REFRESH_SECRET: "test-secret-min-32-characters-long"

@@ -1,0 +1,49 @@
+import { Test, TestingModule } from '@nestjs/testing';
+import { HealthController } from './health.controller';
+import { HealthCheckService, HttpHealthIndicator, PrismaHealthIndicator } from '@nestjs/terminus';
+import { PrismaService } from '../../lib/prisma/prisma.service';
+
+describe('HealthController', () => {
+  let controller: HealthController;
+
+  beforeEach(async () => {
+    const module: TestingModule = await Test.createTestingModule({
+      controllers: [HealthController],
+      providers: [
+        {
+          provide: HealthCheckService,
+          useValue: {
+            check: jest.fn().mockResolvedValue({ status: 'ok' }),
+          },
+        },
+        {
+          provide: HttpHealthIndicator,
+          useValue: {
+            pingCheck: jest.fn(),
+          },
+        },
+        {
+          provide: PrismaHealthIndicator,
+          useValue: {
+            pingCheck: jest.fn(),
+          },
+        },
+        {
+          provide: PrismaService,
+          useValue: {},
+        },
+      ],
+    }).compile();
+
+    controller = module.get<HealthController>(HealthController);
+  });
+
+  it('should be defined', () => {
+    expect(controller).toBeDefined();
+  });
+
+  it('should return ok status', async () => {
+    const result = await controller.check();
+    expect(result).toEqual({ status: 'ok' });
+  });
+});
